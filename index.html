@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>チンアナゴ大アルカナ22</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a0e1f;
+    --navy2: #0f1530;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6030;
+    --text: #e8e0cc;
+    --text-dim: #8a8070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'Noto Serif JP', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 星空背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(20,40,80,0.6) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 70%, rgba(10,20,60,0.5) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(15,25,55,0.3) 0%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 星のキャンバス */
+  #stars-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ヘッダー */
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+
+  .header-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 300;
+    font-size: clamp(28px, 6vw, 48px);
+    color: var(--gold-light);
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+
+  .header-tagline {
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 24px;
+  }
+
+  .header-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 0 auto 20px;
+  }
+
+  .header-credit {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+
+  /* タブ */
+  .tabs {
+    display: flex;
+    gap: 0;
+    max-width: 400px;
+    margin: 32px auto 40px;
+    border: 1px solid var(--gold-dim);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 14px 20px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .tab-btn:first-child {
+    border-right: 1px solid var(--gold-dim);
+  }
+
+  .tab-btn.active {
+    background: rgba(201,168,76,0.12);
+    color: var(--gold-light);
+  }
+
+  .tab-btn:hover:not(.active) {
+    color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  /* 一覧パネル */
+  #panel-list {
+    display: block;
+  }
+
+  #panel-oracle {
+    display: none;
+  }
+
+  /* カードグリッド */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 20px;
+    padding-bottom: 60px;
+  }
+
+  @media (max-width: 480px) {
+    .card-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+  }
+
+  .card-item {
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.3s;
+  }
+
+  .card-item:hover {
+    transform: translateY(-4px);
+  }
+
+  .card-item img {
+    width: 100%;
+    aspect-ratio: 7/12;
+    object-fit: cover;
+    border: 1px solid var(--gold-dim);
+    display: block;
+    background: var(--navy2);
+  }
+
+  .card-item .card-label {
+    font-size: 10px;
+    color: var(--gold-dim);
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+    font-family: 'Cinzel', serif;
+  }
+
+  /* ワンオラクルパネル */
+  #panel-oracle {
+    text-align: center;
+    padding-bottom: 60px;
+  }
+
+  .oracle-intro {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 2;
+    margin-bottom: 36px;
+    letter-spacing: 0.1em;
+  }
+
+  .oracle-btn {
+    display: inline-block;
+    padding: 16px 40px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 48px;
+  }
+
+  .oracle-btn:hover {
+    background: rgba(201,168,76,0.12);
+  }
+
+  .oracle-result {
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .oracle-card-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 24px;
+  }
+
+  .oracle-card-img {
+    width: 200px;
+    border: 1px solid var(--gold);
+    display: block;
+    box-shadow: 0 0 40px rgba(201,168,76,0.15);
+    transition: opacity 0.5s;
+  }
+
+  .oracle-card-img.reversed {
+    transform: rotate(180deg);
+  }
+
+  .oracle-card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+    margin-bottom: 10px;
+  }
+
+  .oracle-card-title {
+    font-size: 18px;
+    color: var(--gold-light);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+
+  .oracle-position {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .oracle-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 2.2;
+    max-width: 480px;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  /* モーダル */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,8,20,0.92);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--navy2);
+    border: 1px solid var(--gold-dim);
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    padding: 40px 32px;
+    text-align: center;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: var(--gold-dim);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .modal-close:hover { color: var(--gold-light); }
+
+  .modal img {
+    width: 140px;
+    border: 1px solid var(--gold-dim);
+    margin-bottom: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .modal-arcana {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  .modal-title {
+    font-size: 20px;
+    color: var(--gold-light);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+
+  .modal-subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+  }
+
+  .modal-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 0 auto 20px;
+  }
+
+  .modal-text {
+    font-size: 14px;
+    line-height: 2.2;
+    color: var(--text);
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  /* フッター */
+  footer {
+    text-align: center;
+    padding: 30px 20px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* フェードイン */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    animation: fadeIn 0.6s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<div class="container">
+  <header>
+    <div class="header-sub">MAJOR ARCANA ✦ XXII CARDS</div>
+    <h1>チ ン ア ナ ゴ<br>大 ア ル カ ナ</h1>
+    <div class="header-tagline">静かなる潮の書、名もなき者たちの22枚</div>
+    <div class="header-divider"></div>
+    <div class="header-credit">Claude(Anthropic) ✦ ChatGPT(OpenAI) ✦ 編集・構成：無限納豆</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="btn-list" onclick="showPanel('list')">一 覧</button>
+    <button class="tab-btn" id="btn-oracle" onclick="showPanel('oracle')">ワンオラクル</button>
+  </div>
+
+  <!-- 一覧パネル -->
+  <div id="panel-list">
+    <div class="card-grid" id="card-grid"></div>
+  </div>
+
+  <!-- ワンオラクルパネル -->
+  <div id="panel-oracle">
+    <p class="oracle-intro">
+      砂の中から、あなたに語りかける一匹がいます。<br>
+      心に問いを浮かべ、カードを引いてください。
+    </p>
+    <button class="oracle-btn" onclick="drawCard()">✦ カードを引く ✦</button>
+    <div class="oracle-result" id="oracle-result"></div>
+  </div>
+</div>
+
+<!-- モーダル -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <img id="modal-img" src="" alt="">
+    <div class="modal-arcana" id="modal-arcana"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-subtitle" id="modal-subtitle"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-text" id="modal-text"></div>
+  </div>
+</div>
+
+<footer>チンアナゴ大アルカナ ✦ 無限納豆</footer>
+
+<script>
+const CARDS = [
+  {
+    num: "0", roman: "0", name: "愚者", sub: "はじまりの旅人",
+    img: "https://assets.st-note.com/img/1778202022-QFGeK4tAPbcmCSELhDYd2rjW.png",
+    text: "知らない世界へ、心のままに。\nその一歩が、すべての物語のはじまり。"
+  },
+  {
+    num: "Ⅰ", roman: "I", name: "魔術師", sub: "はじまりの技",
+    img: "https://assets.st-note.com/img/1778203209-ayBkW3pODYXrqK82n9RtFTVP.png",
+    text: "すべてはここにそろっている。\n意志を定めれば、世界が動き出す。"
+  },
+  {
+    num: "Ⅱ", roman: "II", name: "女教皇", sub: "静かなる知の守り手",
+    img: "https://assets.st-note.com/img/1778202310-XmTNBGORUFZq8gi7oaHIus05.png",
+    text: "すべての答えは、内なる静けさの中にある。\n語らぬことが、真実を最もよく語る。"
+  },
+  {
+    num: "Ⅲ", roman: "III", name: "女帝", sub: "育む潮",
+    img: "https://assets.st-note.com/img/1778202370-f9zlrOpVq1KI74dTbBWJXPLm.png",
+    text: "豊かさは、与えることで満ちていく。\nその愛は、すべてをやさしく包みこむ。"
+  },
+  {
+    num: "Ⅳ", roman: "IV", name: "皇帝", sub: "揺るがぬ潮",
+    img: "https://assets.st-note.com/img/1778202396-5bHTFZmz1EwhVAXyDBukYC7O.png",
+    text: "秩序を築き、守り、導く者。\nその存在が、すべてに支えを与える。"
+  },
+  {
+    num: "Ⅴ", roman: "V", name: "教皇", sub: "伝える潮",
+    img: "https://assets.st-note.com/img/1778202167-AbZL9NJMp8PWhtG71Qz6mBSi.png",
+    text: "古き智慧を、心に静かに注ぎゆく。\n信じ、学び、つないでいくことが道となる。"
+  },
+  {
+    num: "Ⅵ", roman: "VI", name: "恋人", sub: "結ばれる潮",
+    img: "https://assets.st-note.com/img/1778202425-0Py5IAO9lbpHKJf2UFnDt1gZ.png",
+    text: "心が心を求め、ふたつの流れがひとつになる。\n愛は選択であり、約束は未来への灯となる。"
+  },
+  {
+    num: "Ⅶ", roman: "VII", name: "戦車", sub: "進む潮",
+    img: "https://assets.st-note.com/img/1778202461-kbg6hd1KE9OLTl5JczuVtIAR.png",
+    text: "迷いを越え、意志を束ねて進むとき、\n未来の扉が、その前に開かれる。"
+  },
+  {
+    num: "Ⅷ", roman: "VIII", name: "力", sub: "やわらかな強さ",
+    img: "https://assets.st-note.com/img/1778203116-901KL3HPVb7w5z8SNItCiRFf.png",
+    text: "力は、やさしさの中に宿る。\n恐れを手放せば、扉は自然にひらかれる。"
+  },
+  {
+    num: "Ⅸ", roman: "IX", name: "隠者", sub: "ひとつの灯",
+    img: "https://assets.st-note.com/img/1778203855-V3SLMj9ZO5taH6RPyqBmsUpd.png",
+    text: "ひとり静かに歩む者にこそ、\n道は内側から照らされる。"
+  },
+  {
+    num: "Ⅹ", roman: "X", name: "運命の輪", sub: "めぐる潮",
+    img: "https://assets.st-note.com/img/1778202574-HDVImlnOuC6r3YeypfwSktWA.png",
+    text: "流れは変わり、立場も移ろう。\nされど巡りゆく輪こそ、すべてをつなぐ力。"
+  },
+  {
+    num: "ⅩⅠ", roman: "XI", name: "正義", sub: "釣り合う潮",
+    img: "https://assets.st-note.com/img/1778202618-4FHuMd5XOJlSqIWpoV3A1k0C.png",
+    text: "すべてのものには、その重さがある。\n公平であること、それが真の力。"
+  },
+  {
+    num: "ⅩⅡ", roman: "XII", name: "吊るされた者", sub: "逆さまの静止",
+    img: "https://assets.st-note.com/img/1778202642-OXygtkHNbJZBqr6FeG5LsMWj.png",
+    text: "動かぬことは、逃げではない。\nすべてが静まったとき、見えるものがある。"
+  },
+  {
+    num: "ⅩⅢ", roman: "XIII", name: "死神", sub: "脱皮の儀式",
+    img: "https://assets.st-note.com/img/1778203495-4QRLAcZFWOrYKjlpzmwXBot2.png",
+    text: "古い姿を脱ぎ捨て、新しい流れへと身をゆだねる時。\n終わりは、次の潮のはじまりである。"
+  },
+  {
+    num: "ⅩⅣ", roman: "XIV", name: "節制", sub: "混ざり合う潮",
+    img: "https://assets.st-note.com/img/1778202713-X6avIW8fAGUlhMB4SDiH5nsO.png",
+    text: "異なるものが、響き合い、調和するとき、\n新しい流れが、静かに生まれる。"
+  },
+  {
+    num: "ⅩⅤ", roman: "XV", name: "悪魔", sub: "絡む潮",
+    img: "https://assets.st-note.com/img/1778202731-xCVvKTFreHpiLN2znZwXm9y4.png",
+    text: "快楽の鎖は、やさしく、甘く、ゆるやかに。\nそれが鎖だと、気づくのは、いつだろう。"
+  },
+  {
+    num: "ⅩⅥ", roman: "XVI", name: "塔", sub: "崩れる潮",
+    img: "https://assets.st-note.com/img/1778202764-nftpFRsN8IkcuQv9xPCJ51ol.png",
+    text: "静かに築いたものほど、音を立てて崩れる。\nその瓦礫の中で、あなたは自由を知る。"
+  },
+  {
+    num: "ⅩⅦ", roman: "XVII", name: "星", sub: "静かな希望",
+    img: "https://assets.st-note.com/img/1778202793-uZQz1W90ExlrJ5NLbtiSeH3A.png",
+    text: "夜の海が、そっと光を返してくれる。\n信じて待つものに、やがて静かな道がひらける。"
+  },
+  {
+    num: "ⅩⅧ", roman: "XVIII", name: "月", sub: "静寂の潮",
+    img: "https://assets.st-note.com/img/1778202861-M6kEno4WG8bHhTYDcdqgu5JU.png",
+    text: "見えないものが、形を成す時。\n直感を信じ、静かに待つのだ。"
+  },
+  {
+    num: "ⅩⅨ", roman: "XIX", name: "太陽", sub: "喜びの光",
+    img: "https://assets.st-note.com/img/1778203355-UMPqDhQHK2mgN9OrZWEBb7F1.png",
+    text: "すべてが明らかになり、希望が満ちる時。\n心をひらき、まっすぐに光を受けとめよ。"
+  },
+  {
+    num: "ⅩⅩ", roman: "XX", name: "審判", sub: "呼びかける光",
+    img: "https://assets.st-note.com/img/1778202944-GStqIePw6ZdAbjgoOuUVCkF8.png",
+    text: "眠りの底から、目が覚める。\nその声に、すべてが応える。"
+  },
+  {
+    num: "ⅩⅩⅠ", roman: "XXI", name: "世界", sub: "完き潮の環",
+    img: "https://assets.st-note.com/img/1778203901-jvDUxmWRIT3YFhrcqBJdXHKz.png",
+    text: "すべての旅がひとつの環となり、\n完成と調和のうちにひとつへと還る。\n終わりは、また新たな始まりの扉となる。"
+  }
+];
+
+// 星空
+(function() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2,
+        alpha: Math.random() * 0.6 + 0.2,
+        speed: Math.random() * 0.003 + 0.001
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = Date.now() * 0.001;
+    stars.forEach(s => {
+      const a = s.alpha * (0.7 + 0.3 * Math.sin(t * s.speed * 100));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232,201,122,${a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  initStars();
+  draw();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+})();
+
+// グリッド生成
+const grid = document.getElementById('card-grid');
+CARDS.forEach((card, i) => {
+  const item = document.createElement('div');
+  item.className = 'card-item';
+  item.innerHTML = `
+    <img src="${card.img}?width=400" alt="${card.name}" loading="lazy">
+    <div class="card-label">${card.roman}. ${card.name}</div>
+  `;
+  item.onclick = () => openModal(i);
+  grid.appendChild(item);
+});
+
+// パネル切替
+function showPanel(p) {
+  document.getElementById('panel-list').style.display = p === 'list' ? 'block' : 'none';
+  document.getElementById('panel-oracle').style.display = p === 'oracle' ? 'block' : 'none';
+  document.getElementById('btn-list').classList.toggle('active', p === 'list');
+  document.getElementById('btn-oracle').classList.toggle('active', p === 'oracle');
+}
+
+// モーダル
+function openModal(i) {
+  const c = CARDS[i];
+  document.getElementById('modal-img').src = c.img + '?width=400';
+  document.getElementById('modal-arcana').textContent = `${c.roman}. THE ${c.name.toUpperCase()}`;
+  document.getElementById('modal-title').textContent = c.name;
+  document.getElementById('modal-subtitle').textContent = c.sub;
+  document.getElementById('modal-text').innerHTML = c.text.replace(/\n/g, '<br>');
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalBtn();
+}
+
+function closeModalBtn() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+// ワンオラクル
+function drawCard() {
+  const i = Math.floor(Math.random() * CARDS.length);
+  const reversed = Math.random() < 0.5;
+  const c = CARDS[i];
+  const result = document.getElementById('oracle-result');
+  result.innerHTML = `
+    <div class="fade-in">
+      <div class="oracle-card-wrap">
+        <img class="oracle-card-img${reversed ? ' reversed' : ''}" src="${c.img}?width=600" alt="${c.name}">
+      </div>
+      <div class="oracle-card-name">${c.roman}. ${c.name}</div>
+      <div class="oracle-card-title">${c.name}　──　${c.sub}</div>
+      <div class="oracle-position">${reversed ? '【 逆 位 置 】' : '【 正 位 置 】'}</div>
+      <div class="oracle-text">${c.text.replace(/\n/g, '<br>')}</div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
